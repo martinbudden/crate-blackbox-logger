@@ -1,7 +1,9 @@
 #![cfg(feature = "huffman")]
 use super::huffman_table::{HUFFMAN_MAX_ENCODED_BITS, HUFFMAN_TABLE};
 
-#[derive(Debug, Default, PartialEq)]
+const _: () = assert!(HUFFMAN_MAX_ENCODED_BITS <= 16);
+
+#[derive(Debug, PartialEq)]
 pub struct HuffmanEncoder<'a, const MAX_INPUT_LEN: usize> {
     output: &'a mut [u8],
     write_idx: usize,
@@ -11,6 +13,7 @@ pub struct HuffmanEncoder<'a, const MAX_INPUT_LEN: usize> {
 
 impl<'a, const MAX_INPUT_LEN: usize> HuffmanEncoder<'a, MAX_INPUT_LEN> {
     pub const fn new(output: &'a mut [u8]) -> Result<Self, ()> {
+        debug_assert!(MAX_INPUT_LEN <= u8::MAX as usize);
         // The compiler evaluates this at compile time because `MAX_IN_LEN` is a constant value.
         let payload_bits = MAX_INPUT_LEN * HUFFMAN_MAX_ENCODED_BITS;
         let worst_case_payload = payload_bits.div_ceil(8);
@@ -99,7 +102,7 @@ impl<'a, const MAX_INPUT_LEN: usize> HuffmanEncoder<'a, MAX_INPUT_LEN> {
 mod test_traits {
     use super::*;
 
-    fn is_partial<T: Sized + Send + Sync + Unpin + Default + PartialEq>() {}
+    fn is_partial<T: Sized + Send + Sync + Unpin + PartialEq>() {}
 
     #[test]
     fn normal_types() {

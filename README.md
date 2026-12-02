@@ -18,7 +18,7 @@ The main changes are:
 2. Dependencies (ie configs, features, sensors etc) have been removed so this library can be used on its own.
 3. It has added support for optionally compressing **P-frames** using Huffman encoding.
 
-This crate is `no_std`, `no alloc`, and the Minimum Supported Rust Version (MSRV) is `Rust 1.89`.
+This crate is `no_std`, `no alloc`, `no panic`, `no unwrap`, `no expect`, and the Minimum Supported Rust Version (MSRV) is `Rust 1.89`.
 
 ## Blackbox frame types
 

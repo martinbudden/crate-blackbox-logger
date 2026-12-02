@@ -9,6 +9,12 @@ that is each release may contain incompatible API changes.
 
 Once the API has stabilized this project will adopt semantic versioning, the first release to do so will be `0.2.0`.
 
+## [0.1.14] - 2026-12-02
+
+### Changed
+
+- moved `MaxSize` trait out of `serde` feature into `storage`.
+
 ## [0.1.13] - 2026-10-22
 
 ### Added
