@@ -38,6 +38,44 @@ impl LoggerState {
 }
 
 impl LoggerState {
+    const DISABLED: u8 = 0;
+    const STOPPED: u8 = 1;
+    const START: u8 = 2;
+    const WRITE_FILE_HEADER: u8 = 3;
+    const WRITE_MAIN_FIELDS_HEADER: u8 = 4;
+    const WRITE_GPS_H_FIELDS_HEADER: u8 = 5;
+    const WRITE_GPS_G_FIELDS_HEADER: u8 = 6;
+    const WRITE_SLOW_FIELDS_HEADER: u8 = 7;
+    const WRITE_SYSINFO: u8 = 8;
+    const WRITE_HUFFMAN_TABLE: u8 = 9;
+    const HEADER_WRITTEN: u8 = 10;
+    const PAUSED: u8 = 11;
+    const RUNNING: u8 = 12;
+    const SHUTTING_DOWN: u8 = 13;
+
+    /// Returns the discriminant value of the enum variant, for use in comparisons.
+    #[must_use]
+    pub fn discriminant(&self) -> u8 {
+        match self {
+            Self::Disabled => Self::DISABLED,
+            Self::Stopped => Self::STOPPED,
+            Self::Start(_) => Self::START,
+            Self::WriteFileHeader => Self::WRITE_FILE_HEADER,
+            Self::WriteMainFieldsHeader(_) => Self::WRITE_MAIN_FIELDS_HEADER,
+            Self::WriteGpsHFieldsHeader => Self::WRITE_GPS_H_FIELDS_HEADER,
+            Self::WriteGpsGFieldsHeader => Self::WRITE_GPS_G_FIELDS_HEADER,
+            Self::WriteSlowFieldsHeader => Self::WRITE_SLOW_FIELDS_HEADER,
+            Self::WriteSysinfo(_) => Self::WRITE_SYSINFO,
+            Self::WriteHuffmanTable => Self::WRITE_HUFFMAN_TABLE,
+            Self::HeaderWritten => Self::HEADER_WRITTEN,
+            Self::Paused => Self::PAUSED,
+            Self::Running => Self::RUNNING,
+            Self::ShuttingDown => Self::SHUTTING_DOWN,
+        }
+    }
+}
+
+impl LoggerState {
     /// Start logging.
     pub fn start(&mut self, debug_mode: u16) {
         *self = Self::Start(debug_mode);

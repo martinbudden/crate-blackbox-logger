@@ -83,7 +83,7 @@ pub enum BlackboxMode {
     #[default]
     Normal,
     MotorTest,
-    AlwaysOne,
+    AlwaysOn,
 }
 
 #[cfg(feature = "storage")]
@@ -99,7 +99,7 @@ impl BlackboxMode {
         match value {
             0 => Self::Normal,
             1 => Self::MotorTest,
-            2 => Self::AlwaysOne,
+            2 => Self::AlwaysOn,
             _ => Self::default(),
         }
     }

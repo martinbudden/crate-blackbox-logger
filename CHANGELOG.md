@@ -9,6 +9,16 @@ that is each release may contain incompatible API changes.
 
 Once the API has stabilized this project will adopt semantic versioning, the first release to do so will be `0.2.0`.
 
+## [0.1.15] - 2026-12-xx
+
+### Added
+
+- discriminant for `LoggerState` enum.
+
+### Changed
+
+- forced logging of `i_frame`s after `s_frame`s, to make reading log file easier.
+
 ## [0.1.14] - 2026-12-02
 
 ### Changed

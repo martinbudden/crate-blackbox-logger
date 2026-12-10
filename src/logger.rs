@@ -438,10 +438,10 @@ impl Logger {
     #[inline]
     pub fn advance_iteration_indices(&mut self) {
         self.iteration = self.iteration.wrapping_add(1);
-        self.s_frame_index = self.s_frame_index.wrapping_add(1);
 
         self.i_frame_index = self.i_frame_index.wrapping_add(1);
-        if self.i_frame_index >= self.i_interval {
+        // force logging i_frame after s_frame
+        if self.i_frame_index >= self.i_interval || self.s_frame_index == 0 {
             self.i_frame_index = 0; // value of zero means i_frame will be written on next update
             self.p_frame_index = 0;
         } else {
@@ -450,6 +450,7 @@ impl Logger {
                 self.p_frame_index = 0; // value of zero means p_frame will be written on next update, if i_frame not written
             }
         }
+        self.s_frame_index = self.s_frame_index.wrapping_add(1);
     }
 
     /// Build condition cache, called from `start()`.
