@@ -75,16 +75,23 @@ impl Blackbox {
         self.logger.p_interval
     }
 
+    /// Start logging.
     #[inline]
     pub fn start(&mut self, debug_mode: u16) {
         self.state.start(debug_mode);
     }
 
     #[inline]
-    pub fn update(&mut self, encoder: &mut SliceEncoder, current_time_us: u64, force_i_frame: bool) -> usize {
-        self.state.update(&mut self.logger, encoder, current_time_us, force_i_frame)
+    pub fn update(&mut self, encoder: &mut SliceEncoder, current_time_us: u64) -> usize {
+        self.state.update(&mut self.logger, encoder, current_time_us)
     }
 
+    #[inline]
+    pub fn force_log_i_frame(&mut self) {
+        self.logger.force_log_i_frame();
+    }
+
+    /// Allow state to be set directly. Used for debug and test.
     #[inline]
     pub fn set_state(&mut self, state: LoggerState) {
         self.state.set_state(state);

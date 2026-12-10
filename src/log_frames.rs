@@ -80,7 +80,7 @@ macro_rules! assert_g_field_encoding {
 
 impl Logger {
     /// Log event: `e_frame`. Written immediately to log when event occurs.
-    pub fn log_e_frame(&mut self, encoder: &mut SliceEncoder, event: BlackboxEvent) {
+    pub fn log_e_frame(&self, encoder: &mut SliceEncoder, event: BlackboxEvent) {
         encoder.begin_frame(b'E');
 
         match event {
@@ -680,7 +680,7 @@ mod tests {
     #[cfg(feature = "gps")]
     #[test]
     fn e_encodings() {
-        let mut blackbox = Logger::default();
+        let blackbox = Logger::default();
 
         let mut buffer = [0u8; 512];
         let mut encoder = SliceEncoder { buffer: &mut buffer, pos: 0 };

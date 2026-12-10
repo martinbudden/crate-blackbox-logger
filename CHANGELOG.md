@@ -14,10 +14,12 @@ Once the API has stabilized this project will adopt semantic versioning, the fir
 ### Added
 
 - discriminant for `LoggerState` enum.
+- `force_log_i_frame` `Blackbox` function.
 
 ### Changed
 
 - forced logging of `i_frame`s after `s_frame`s, to make reading log file easier.
+- reduced visibility of many `Logger` functions.
 
 ## [0.1.14] - 2026-12-02
 

@@ -167,7 +167,7 @@ pub struct SliceEncoder<'a> {
 }
 
 impl<'a> SliceEncoder<'a> {
-    /// Creates a new `SliceWriter` from a mutable byte slice.
+    /// Creates a new `SliceEncoder` from a mutable byte slice.
     pub fn new(buf: &'a mut [u8]) -> Self {
         Self { buffer: buf, pos: 0 }
     }

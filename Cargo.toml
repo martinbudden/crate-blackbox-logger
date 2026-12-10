@@ -41,7 +41,7 @@ servos = []
 std = []
 
 [dependencies]
-serde = { version = "1.0.229", default-features = false, features = ["derive"], optional = true }
+serde = { version = "1.0.230", default-features = false, features = ["derive"], optional = true }
 postcard = { version = "1.2.0", default-features = false, features = ["embedded-io", "experimental-derive"], optional = true }
 sequential-storage = { version = "8.0.2", default-features = false, features = ["postcard"], optional = true }
 simple-bitset = { version = "0.1.9", default-features = false }

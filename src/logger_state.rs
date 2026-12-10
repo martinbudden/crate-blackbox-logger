@@ -77,33 +77,22 @@ impl LoggerState {
 
 impl LoggerState {
     /// Start logging.
-    pub fn start(&mut self, debug_mode: u16) {
+    pub(crate) fn start(&mut self, debug_mode: u16) {
         *self = Self::Start(debug_mode);
     }
 
-    /// Finish logging.
-    pub fn finish(&mut self) {
+    /*/// Finish logging.
+    pub(crate) fn finish(&mut self) {
         *self = Self::ShuttingDown;
-    }
+    }*/
 
     /// Allow state to be set directly. Used for debug and test.
-    pub fn set_state(&mut self, state: Self) {
+    pub(crate) fn set_state(&mut self, state: Self) {
         *self = state;
     }
 
-    /// Helper function used when writing header.
-    pub fn update_header(&mut self, logger: &mut Logger, encoder: &mut SliceEncoder, current_time_us: u64) -> usize {
-        self.update(logger, encoder, current_time_us, false)
-    }
-
     /// Called each flight loop iteration to perform blackbox logging.
-    pub fn update(
-        &mut self,
-        logger: &mut Logger,
-        encoder: &mut SliceEncoder,
-        current_time_us: u64,
-        force_i_frame: bool,
-    ) -> usize {
+    pub(crate) fn update(&mut self, logger: &mut Logger, encoder: &mut SliceEncoder, current_time_us: u64) -> usize {
         *self = match core::mem::take(self) {
             // If we are disabled, we stay disabled until start() is called
             // Explicitly setting state = State::Disabled defends against a change in the default.
@@ -177,9 +166,6 @@ impl LoggerState {
             }
             Self::Running => {
                 if logger.slow_data.is_blackbox_active() {
-                    if force_i_frame {
-                        logger.force_log_i_frame();
-                    }
                     logger.log_iteration(encoder, current_time_us);
                     logger.advance_iteration_indices();
                     Self::Running

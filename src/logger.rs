@@ -4,7 +4,6 @@ use super::{
     BlackboxEvent, SliceEncoder,
     data::{BlackboxMainData, BlackboxSlowData},
     field_definitions::{FieldCondition, FieldSelect},
-    logger_state::LoggerState,
 };
 
 #[cfg(feature = "gps")]
@@ -282,9 +281,10 @@ impl Logger {
     }
 
     #[inline]
-    pub fn set_main_data(&mut self, main_data: BlackboxMainData) {
+    pub(crate) fn set_main_data(&mut self, main_data: BlackboxMainData) {
         self.main_data[self.main_data_current_idx] = main_data;
     }
+
     #[inline]
     pub fn set_slow_data(&mut self, slow_data: BlackboxSlowData) {
         // TODO: need to check time
@@ -293,23 +293,13 @@ impl Logger {
 
     #[cfg(feature = "gps")]
     #[inline]
-    pub fn set_gps_data(&mut self, gps_data: BlackboxGpsData) {
+    pub(crate) fn set_gps_data(&mut self, gps_data: BlackboxGpsData) {
         self.has_new_gps_data |= self.gps_data.state_changed(gps_data);
         self.gps_data = gps_data;
     }
 
-    pub fn update(
-        &mut self,
-        state: &mut LoggerState,
-        encoder: &mut SliceEncoder,
-        current_time_us: u64,
-        force_i_frame: bool,
-    ) -> usize {
-        state.update(self, encoder, current_time_us, force_i_frame)
-    }
-
     /// Called when the flight controller signals it has new data.
-    pub fn log_iteration(&mut self, encoder: &mut SliceEncoder, current_time_us: u64) {
+    pub(crate) fn log_iteration(&mut self, encoder: &mut SliceEncoder, current_time_us: u64) {
         self.logged_any_frames = true;
 
         self.main_data[self.main_data_current_idx].time_us = current_time_us;
@@ -351,27 +341,30 @@ impl Logger {
         self.log_event_flight_mode_if_needed(encoder);
     }
 
+    /// Set indices to force logging of `i_frame` on next `log_iteration`.
     #[inline]
-    #[must_use]
-    pub fn should_log_i_frame(&self) -> bool {
+    pub(crate) fn force_log_i_frame(&mut self) {
+        self.i_frame_index = 0;
+        self.p_frame_index = 0;
+    }
+
+    #[inline]
+    fn should_log_i_frame(&self) -> bool {
         self.i_frame_index == 0 || self.is_only_logging_i_frames()
     }
 
     #[inline]
-    #[must_use]
-    pub fn should_log_h_frame(&self) -> bool {
+    fn should_log_h_frame(&self) -> bool {
         (self.enabled_fields & FieldSelect::GPS != 0) && self.has_new_gps_data
     }
 
     #[inline]
-    #[must_use]
-    pub fn should_log_g_frame(&self) -> bool {
+    fn should_log_g_frame(&self) -> bool {
         (self.enabled_fields & FieldSelect::GPS != 0) && self.has_new_gps_data
     }
 
     #[inline]
-    #[must_use]
-    pub fn should_log_p_frame(&self) -> bool {
+    fn should_log_p_frame(&self) -> bool {
         self.p_frame_index == 0 && !self.is_only_logging_i_frames()
     }
 
@@ -381,19 +374,17 @@ impl Logger {
     /// since the field was last logged.
     /// Write the slow frame periodically so it can be recovered if we ever lose sync.
     #[inline]
-    #[must_use]
-    pub fn should_log_s_frame(&self) -> bool {
+    fn should_log_s_frame(&self) -> bool {
         self.s_frame_index >= self.s_interval
     }
 
     #[inline]
-    #[must_use]
-    pub fn is_only_logging_i_frames(&self) -> bool {
+    fn is_only_logging_i_frames(&self) -> bool {
         self.p_interval == 0
     }
 
     /// If an arming beep has played since it was last logged, write the time of the arming beep to the log as a synchronization point.
-    pub fn log_event_arming_beep_if_needed(&mut self, encoder: &mut SliceEncoder, arming_beep_time_us: u64) {
+    fn log_event_arming_beep_if_needed(&mut self, encoder: &mut SliceEncoder, arming_beep_time_us: u64) {
         if arming_beep_time_us != self.last_arming_beep_time_us {
             self.last_arming_beep_time_us = arming_beep_time_us;
             let event = BlackboxEvent::SyncBeep(arming_beep_time_us);
@@ -401,7 +392,7 @@ impl Logger {
         }
     }
 
-    pub fn log_event_flight_mode_if_needed(&mut self, encoder: &mut SliceEncoder) {
+    fn log_event_flight_mode_if_needed(&mut self, encoder: &mut SliceEncoder) {
         if self.slow_data.flight_mode_flags != self.last_flight_mode_flags {
             let event = BlackboxEvent::FlightMode(self.slow_data.flight_mode_flags, self.last_flight_mode_flags);
             self.last_flight_mode_flags = self.slow_data.flight_mode_flags;
@@ -411,15 +402,8 @@ impl Logger {
 }
 
 impl Logger {
-    /// Set indices to force logging of `i_frame` on next `log_iteration`.
-    #[inline]
-    pub fn force_log_i_frame(&mut self) {
-        self.i_frame_index = 0;
-        self.p_frame_index = 0;
-    }
-
     /// Reset iteration timers so `s_frame` is written at next iteration.
-    pub fn reset_iteration_indices(&mut self) {
+    fn reset_iteration_indices(&mut self) {
         self.iteration = 0;
         self.i_frame_index = 0;
         self.p_frame_index = 0;
@@ -428,7 +412,7 @@ impl Logger {
 
     /// Advance the `i_frame_index` after a forced write.
     #[inline]
-    pub fn advance_i_frame_indices(&mut self) {
+    pub(crate) fn advance_i_frame_indices(&mut self) {
         self.iteration = self.iteration.wrapping_add(1);
         //self.i_frame_index = self.i_frame_index.wrapping_add(1); // this causes corruption, but without it, it means we get two i_frames.
         self.p_frame_index = 0;
@@ -436,14 +420,13 @@ impl Logger {
 
     /// Called once every FC loop in order to keep track of how many FC loop iterations have passed.
     #[inline]
-    pub fn advance_iteration_indices(&mut self) {
+    pub(crate) fn advance_iteration_indices(&mut self) {
         self.iteration = self.iteration.wrapping_add(1);
 
         self.i_frame_index = self.i_frame_index.wrapping_add(1);
         // force logging i_frame after s_frame
         if self.i_frame_index >= self.i_interval || self.s_frame_index == 0 {
-            self.i_frame_index = 0; // value of zero means i_frame will be written on next update
-            self.p_frame_index = 0;
+            self.force_log_i_frame();
         } else {
             self.p_frame_index = self.p_frame_index.wrapping_add(1);
             if self.p_frame_index >= self.p_interval {
@@ -454,7 +437,7 @@ impl Logger {
     }
 
     /// Build condition cache, called from `start()`.
-    pub fn build_field_condition_cache(&mut self) {
+    fn build_field_condition_cache(&mut self) {
         self.conditions.reset_all();
         for condition in FieldCondition::FIRST..FieldCondition::LAST {
             if self.test_field_condition_uncached(condition) {
@@ -465,22 +448,19 @@ impl Logger {
 
     /// Helper function to check if a field is enabled.
     #[inline]
-    #[must_use]
-    pub fn field_enabled(enabled_mask: u32, field: u32) -> bool {
+    pub(crate) fn field_enabled(enabled_mask: u32, field: u32) -> bool {
         enabled_mask & field != 0
     }
 
     /// Public method to check if a log field is enabled.
     #[inline]
-    #[must_use]
-    pub fn is_field_enabled(&self, field: u32) -> bool {
+    fn is_field_enabled(&self, field: u32) -> bool {
         Self::field_enabled(self.enabled_fields, field)
     }
 
     // Called from build_field_condition_cache(), which is called from start()
     /// Test condition without caching.
-    #[must_use]
-    pub fn test_field_condition_uncached(&self, condition: u8) -> bool {
+    fn test_field_condition_uncached(&self, condition: u8) -> bool {
         match condition {
             FieldCondition::ALWAYS => true,
 
