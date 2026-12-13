@@ -1,4 +1,4 @@
-// Simple fields, used for S-Frames and H-Frames
+/// Simple fields, used for S-Frames and H-Frames.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[repr(C)]
 pub struct SimpleFieldDefinition {
@@ -9,7 +9,7 @@ pub struct SimpleFieldDefinition {
     pub encode: FieldEncoding,
 }
 
-// Conditional fields, used for G-Frames
+/// Conditional fields, used for G-Frames.
 #[cfg(feature = "gps")]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[repr(C)]
@@ -22,6 +22,7 @@ pub struct ConditionalFieldDefinition {
     pub condition: u8,
 }
 
+/// Main field, used for I-Frames and P-Frames.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[repr(C)]
 pub struct MainFieldDefinition {
@@ -45,6 +46,7 @@ pub enum FieldSign {
     Signed = 1,
 }
 
+#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[repr(u8)]
 pub enum FieldPredictor {
@@ -66,6 +68,7 @@ pub enum FieldPredictor {
     MinMotor = 11,
 }
 
+#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[repr(u8)]
 pub enum FieldEncoding {
@@ -80,10 +83,11 @@ pub enum FieldEncoding {
     _Tag2_3SVariable = 10,
 }
 
+/// Empty struct to define field condition constants.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct FieldCondition;
 
-#[allow(unused)]
+#[allow(missing_docs)]
 impl FieldCondition {
     pub const ALWAYS: u8 = 0;
 

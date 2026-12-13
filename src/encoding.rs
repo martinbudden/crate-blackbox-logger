@@ -92,6 +92,10 @@ pub trait BlackboxWriter {
         self.write_u32_ascii(n.cast_unsigned());
     }
 
+    fn write_i16_ascii(&mut self, n: i16) {
+        self.write_i32_ascii(i32::from(n));
+    }
+
     fn write_u16_ascii(&mut self, n: u16) {
         self.write_u32_ascii(u32::from(n));
     }
@@ -123,41 +127,6 @@ pub trait BlackboxWriter {
     }
 }
 
-// Helper to handle the "H Field X type: val,val" formatting
-// Notice the closure now takes (&mut dyn BlackboxWriter, &T)
-pub fn write_field_line<'a, T, I, F>(
-    writer: &mut dyn BlackboxWriter,
-    frame_type: char,
-    label: &str,
-    fields: I,
-    mut op: F,
-) where
-    T: 'a,
-    I: Iterator<Item = &'a T>,
-    F: FnMut(&mut dyn BlackboxWriter, &T),
-{
-    writer.write_str("H Field ");
-    writer.write_char(frame_type);
-    writer.write_char(' ');
-    writer.write_str(label);
-    writer.write_char(':');
-
-    for (i, field) in fields.enumerate() {
-        if i > 0 {
-            writer.write_char(',');
-        }
-        op(writer, field);
-    }
-    writer.write_char('\n');
-}
-
-pub fn write_field_line_header(writer: &mut dyn BlackboxWriter, frame_type: char, label: &str) {
-    writer.write_str("H Field ");
-    writer.write_char(frame_type);
-    writer.write_char(' ');
-    writer.write_str(label);
-    writer.write_char(':');
-}
 /// Encoder to write slice using variable-length encoding.
 #[derive(Debug, Default, PartialEq)]
 #[allow(missing_docs)]
@@ -206,9 +175,6 @@ impl SliceEncoder<'_> {
     pub fn begin_frame(&mut self, value: u8) {
         self.write_byte(value);
     }
-
-    /// End frame.
-    pub fn end_frame(&self) {}
 
     /// Write u32 as Unsigned Variable-Bytes.
     pub fn write_unsigned_vb(&mut self, mut value: u32) {
@@ -452,16 +418,6 @@ impl SliceEncoder<'_> {
     }
 }
 
-/*
-Key coverage areas:
-Bounds Safety: Ensures write_byte doesn't panic if the buffer is too small.
-Variable Byte: Validates the continuation bit logic for u32 values above 127.
-ZigZag Encoding: Checks that write_signed_vb correctly maps negative numbers to odd positives and positives to even.
-Tag Packaging:
-tag8_8svb: Verifies the bitmask header matches the non-zero positions.
-tag8_4s16: Verifies the complex 2-bit-per-value tag and the nibble-packing logic (handling odd nibbles).
-tag2_3s32: Confirms the "global" size selector (the highest required size) is applied to all elements in the group.
-*/
 #[cfg(test)]
 mod test_traits {
     use super::*;
@@ -473,6 +429,16 @@ mod test_traits {
     }
 }
 
+/*
+Key coverage areas:
+Bounds Safety: Ensures write_byte doesn't panic if the buffer is too small.
+Variable Byte: Validates the continuation bit logic for u32 values above 127.
+ZigZag Encoding: Checks that write_signed_vb correctly maps negative numbers to odd positives and positives to even.
+Tag Packaging:
+tag8_8svb: Verifies the bitmask header matches the non-zero positions.
+tag8_4s16: Verifies the complex 2-bit-per-value tag and the nibble-packing logic (handling odd nibbles).
+tag2_3s32: Confirms the "global" size selector (the highest required size) is applied to all elements in the group.
+*/
 #[cfg(test)]
 mod tests {
     use super::*;

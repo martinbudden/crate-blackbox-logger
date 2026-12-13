@@ -1,6 +1,41 @@
+#[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct BlackboxEventId {}
-impl BlackboxEventId {
+#[repr(u8)]
+pub enum BlackboxEvent {
+    SyncBeep {
+        time: u64,
+    } = Self::SYNC_BEEP,
+    AutotuneCycleStart = Self::AUTOTUNE_CYCLE_START,
+    AutotuneCycleResult = Self::AUTOTUNE_CYCLE_RESULT,
+    AutotuneCycleTargets = Self::AUTOTUNE_TARGETS,
+    InflightAdjustment {
+        new_value: i32,
+        new_value_f32: f32,
+        adjustment: u8,
+        is_float: bool,
+    } = Self::INFLIGHT_ADJUSTMENT,
+    LoggingResume {
+        iteration: u32,
+        time: u64,
+    } = Self::LOGGING_RESUME,
+    Disarm {
+        reason: u32,
+    } = Self::DISARM,
+    FlightMode {
+        flags: u32,
+        previous_flags: u32,
+    } = Self::FLIGHT_MODE,
+    LogEnd = Self::LOG_END,
+}
+
+impl Default for BlackboxEvent {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[allow(missing_docs)]
+impl BlackboxEvent {
     pub const SYNC_BEEP: u8 = 0;
     #[allow(unused)]
     pub const AUTOTUNE_CYCLE_START: u8 = 10;
@@ -13,34 +48,11 @@ impl BlackboxEventId {
     pub const DISARM: u8 = 15;
     pub const FLIGHT_MODE: u8 = 30;
     pub const LOG_END: u8 = 255;
-}
 
-#[allow(missing_docs)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-#[repr(u8)]
-pub enum BlackboxEvent {
-    SyncBeep(u64) = 0,
-    AutotuneCycleStart = 10,
-    AutotuneCycleResult = 11,
-    AutotuneCycleTargets = 12,
-    InflightAdjustment(i32, f32, u8, bool) = 13,
-    LoggingResume(u32, u64) = 14,
-    Disarm(u32) = 15,
-    FlightMode(u32, u32) = 30,
-    LogEnd = 255,
-}
-
-impl Default for BlackboxEvent {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
-impl BlackboxEvent {
     /// Constructor.
     #[must_use]
     pub const fn new() -> Self {
-        Self::SyncBeep(0)
+        Self::SyncBeep { time: 0 }
     }
 }
 
@@ -63,6 +75,7 @@ impl Default for BlackboxSlowData {
 #[allow(missing_docs)]
 #[allow(unused)]
 impl BlackboxSlowData {
+    pub const FLIGHT_MODE_ARMED: u32 = 1 << 0; // RcMode::ARM;
     pub const FLIGHT_MODE_BLACKBOX_ACTIVE: u32 = 1 << 23; // RcMode::BLACKBOX;
 
     pub const GPS_FIX_HOME: u8 = 0x01;
@@ -81,7 +94,22 @@ impl BlackboxSlowData {
         }
     }
 
-    /// Returns true if blackbox is active.
+    /// Returns true if armed flag set.
+    #[must_use]
+    pub fn is_armed(&self) -> bool {
+        self.flight_mode_flags & Self::FLIGHT_MODE_ARMED != 0
+    }
+
+    /// Sets the blackbox active flag.
+    pub fn set_armed(&mut self, active: bool) {
+        if active {
+            self.flight_mode_flags |= Self::FLIGHT_MODE_ARMED;
+        } else {
+            self.flight_mode_flags &= !Self::FLIGHT_MODE_ARMED;
+        }
+    }
+
+    /// Returns true if blackbox active flag set.
     #[must_use]
     pub fn is_blackbox_active(&self) -> bool {
         self.flight_mode_flags & Self::FLIGHT_MODE_BLACKBOX_ACTIVE != 0
@@ -180,6 +208,7 @@ impl BlackboxGpsData {
 
 impl BlackboxGpsData {
     /// Returns true if GPS data is different from previous data.
+    #[inline]
     #[must_use]
     pub fn state_changed(&self, new_data: Self) -> bool {
         // We could check for velocity changes as well but I doubt it changes independent of position
@@ -189,7 +218,7 @@ impl BlackboxGpsData {
     }
 }
 
-/// `MainData` is about 150 bytes when all features enabled, so storing 3 copies for predictive purposes is not over onerous.
+/// `MainData` is about 180 bytes when all features enabled, so storing 3 copies for predictive purposes is not over onerous.
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BlackboxMainData {
@@ -282,6 +311,93 @@ impl BlackboxMainData {
     }
 }
 
+/// Date and time, used by `BlackboxSysinfo`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BlackboxDateTime {
+    /// Year.
+    pub year: u16,
+    /// Month: 1-12.
+    pub month: u8,
+    /// Day: 1-31.
+    pub day: u8,
+    /// Hours: 0-23.
+    pub hours: u8,
+    /// Minutes: 0-59.
+    pub minutes: u8,
+    /// Seconds: 0-59.
+    pub seconds: u8,
+}
+
+impl Default for BlackboxDateTime {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl BlackboxDateTime {
+    /// Constructor.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self { year: 2026, month: 1, day: 1, hours: 0, minutes: 0, seconds: 0 }
+    }
+}
+
+/// System info. Used for writing the Blackbox log file header.
+#[allow(missing_docs)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct BlackboxSysInfo {
+    pub features: u32,
+    pub gyro_scale: u32,
+    pub looptime_us: u32,
+    pub gyro_sync_denom: u16,
+    pub pid_process_denom: u16,
+    pub acc_1g: u16,
+    pub motor_output_min: u16,
+    pub motor_output_max: u16,
+    pub vbat_scale: u16,
+    pub vbat_min_cell_voltage: u16,
+    pub vbat_warning_cell_voltage: u16,
+    pub vbat_max_cell_voltage: u16,
+    pub current_sensor_scale: i16,
+    pub current_sensor_offset: i16,
+    pub date_time: BlackboxDateTime,
+    pub motor_pole_count: u8,
+    pub motor_max_throttle: u16,
+    pub motor_kv: u16,
+}
+
+impl Default for BlackboxSysInfo {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl BlackboxSysInfo {
+    /// Constructor.
+    #[must_use]
+    pub const fn new() -> Self {
+        Self {
+            features: 541_130_760,
+            gyro_scale: 0x3f80_0000,
+            looptime_us: 125, // 125us = 8kHz gyro/pid loop
+            gyro_sync_denom: 1,
+            pid_process_denom: 1,
+            acc_1g: 4096,
+            motor_output_min: 48,
+            motor_output_max: 2047,
+            vbat_scale: 0,
+            vbat_min_cell_voltage: 330,
+            vbat_warning_cell_voltage: 350,
+            vbat_max_cell_voltage: 430,
+            current_sensor_scale: 0,
+            current_sensor_offset: 250,
+            date_time: BlackboxDateTime::new(),
+            motor_pole_count: 14,
+            motor_max_throttle: 0,
+            motor_kv: 0,
+        }
+    }
+}
 #[cfg(test)]
 mod test_traits {
     use super::*;

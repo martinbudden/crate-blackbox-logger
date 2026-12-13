@@ -132,7 +132,7 @@ mod test_traits {
 #[cfg(test)]
 mod tests {
     #![allow(clippy::panic)]
-    use crate::huffman_encoder::HuffmanEncoder;
+    use super::super::huffman_encoder::HuffmanEncoder;
 
     use super::*;
 

@@ -11,13 +11,11 @@ impl SFD {
     #[cfg(feature = "gps")]
     pub const GPS_H_FIELD_COUNT: usize = 4;
 
-    #[allow(unused)]
     #[cfg(test)]
     pub fn find_s_field_by_name(name: &str) -> Option<&'static Self> {
         BLACKBOX_SLOW_FIELDS.iter().find(|field| field.name == name)
     }
 
-    #[allow(unused)]
     #[cfg(all(test, feature = "gps"))]
     pub fn find_h_field_by_name(name: &str) -> Option<&'static Self> {
         BLACKBOX_GPS_H_FIELDS.iter().find(|field| field.name == name)
@@ -28,7 +26,6 @@ impl SFD {
 impl CFD {
     pub const GPS_G_FIELD_COUNT: usize = 11;
 
-    #[allow(unused)]
     #[cfg(test)]
     pub fn find_g_field_by_name(name: &str) -> Option<&'static Self> {
         BLACKBOX_GPS_G_FIELDS.iter().find(|field| field.name == name)
@@ -36,7 +33,6 @@ impl CFD {
 }
 
 impl MFD {
-    #[allow(unused)]
     #[cfg(test)]
     pub fn find_main_field_by_name(name: &str) -> Option<&'static Self> {
         BLACKBOX_MAIN_FIELDS.iter().find(|field| field.name == name)

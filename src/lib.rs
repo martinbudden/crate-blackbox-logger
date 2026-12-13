@@ -26,23 +26,27 @@ mod macros;
 
 mod blackbox;
 mod blackbox_config;
-mod data;
+mod blackbox_data;
 mod encoding;
-mod field_arrays;
 mod field_definitions;
+mod frame_definition;
+mod frames;
+mod headers;
 mod huffman_decoder;
 mod huffman_encoder;
 mod huffman_generate;
 mod huffman_table;
-mod log_frames;
-mod logger;
+mod log_data;
 mod logger_state;
-mod write_headers;
 
 pub use blackbox::Blackbox;
 pub use blackbox_config::{BlackboxConfig, BlackboxDevice, BlackboxMode};
-pub use data::{BlackboxEvent, BlackboxGpsData, BlackboxGpsPosition, BlackboxMainData, BlackboxSlowData};
+pub use blackbox_data::{
+    BlackboxDateTime, BlackboxEvent, BlackboxGpsData, BlackboxGpsPosition, BlackboxMainData, BlackboxSlowData,
+    BlackboxSysInfo,
+};
 pub use encoding::{BlackboxWriter, SliceEncoder};
-pub use field_definitions::FieldSelect;
-pub use logger::{BlackboxDateTime, BlackboxSysInfo, Logger};
+pub use field_definitions::{FieldCondition, FieldEncoding, FieldPredictor, FieldSelect};
+pub use frames::Frames;
+pub use log_data::LogData;
 pub use logger_state::LoggerState;

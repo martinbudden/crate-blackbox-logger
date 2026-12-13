@@ -9,7 +9,6 @@ Assumes:
 
  */
 
-#[allow(unused)]
 macro_rules! impl_try_from_u8 {
     ($type:ty) => {
         impl TryFrom<u8> for $type {

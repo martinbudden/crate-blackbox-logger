@@ -59,7 +59,6 @@ impl PostcardValue<'_> for BlackboxDevice {}
 
 impl_try_from_u8!(BlackboxDevice);
 
-#[allow(missing_docs)]
 impl BlackboxDevice {
     /// Forgiving conversion from u8 to `BlackboxDevice`, converts invalid values to default.
     #[must_use]
@@ -91,7 +90,6 @@ impl PostcardValue<'_> for BlackboxMode {}
 
 impl_try_from_u8!(BlackboxMode);
 
-#[allow(missing_docs)]
 impl BlackboxMode {
     /// Forgiving conversion from u8 to `BlackboxMode`, converts invalid values to default.
     #[must_use]

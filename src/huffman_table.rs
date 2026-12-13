@@ -10,7 +10,7 @@ pub struct HuffmanCode {
 }
 
 pub const HUFFMAN_TABLE: [HuffmanCode; HUFFMAN_TABLE_SIZE] = [
-    //                 Len      Code         Char   bit-code
+    //                 Len      Code         Char C bit-code
     HuffmanCode { len: 2, code: 0xc000 }, // 0x00 . 0b_11
     HuffmanCode { len: 3, code: 0x6000 }, // 0x01 . 0b_011
     HuffmanCode { len: 3, code: 0x2000 }, // 0x02 . 0b_001
