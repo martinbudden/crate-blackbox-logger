@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "blackbox-logger"
-version = "0.1.14"
+version = "0.1.15"
 dependencies = [
  "approx",
  "pollster",
