@@ -11,8 +11,7 @@ description = "Betaflight compatible blackbox flight data recorder."
 keywords = ["blackbox", "no-std", "betaflight"]
 categories = [
     "embedded",
-    "mathematics",
-    "no-std",
+    "no-std::no-alloc",
     "science::robotics",
     "aerospace::drones",
 ]
@@ -52,8 +51,8 @@ std = []
 serde = { version = "1.0.230", default-features = false, features = ["derive"], optional = true }
 postcard = { version = "1.2.0", default-features = false, features = ["embedded-io", "experimental-derive"], optional = true }
 sequential-storage = { version = "8.0.2", default-features = false, features = ["postcard"], optional = true }
-simple-bitset = { version = "0.1.9", default-features = false }
-#simple-bitset = { git = "https://github.com/martinbudden/crate-simple-bitset" }
+#simple-bitset = { version = "0.1.9", default-features = false }
+simple-bitset = { git = "https://github.com/martinbudden/crate-simple-bitset" }
 
 #embassy-executor = { version = "0.10.0", default-features = false, features = ["platform-std", "executor-thread"] }
 #embassy-executor = { version = "0.10.0", default-features = false, features = ["platform-cortex-m", "executor-thread"] }#"task-arena-size-32768",

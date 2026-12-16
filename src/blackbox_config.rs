@@ -1,12 +1,14 @@
 #[cfg(feature = "serde")]
 use ::serde::{Deserialize, Serialize};
+#[cfg(feature = "postcard")]
+use postcard::experimental::max_size::MaxSize;
 #[cfg(feature = "storage")]
-use {postcard::experimental::max_size::MaxSize, sequential_storage::map::PostcardValue};
+use sequential_storage::map::PostcardValue;
 
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "storage", derive(MaxSize))]
+#[cfg_attr(feature = "postcard", derive(MaxSize))]
 pub struct BlackboxConfig {
     pub fields_disabled_mask: u32,
     pub sample_rate: u8,
@@ -44,7 +46,7 @@ impl BlackboxConfig {
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "storage", derive(MaxSize))]
+#[cfg_attr(feature = "postcard", derive(MaxSize))]
 #[repr(u8)]
 pub enum BlackboxDevice {
     #[default]
@@ -76,7 +78,7 @@ impl BlackboxDevice {
 #[allow(missing_docs)]
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 #[cfg_attr(feature = "serde", derive(Serialize, Deserialize))]
-#[cfg_attr(feature = "storage", derive(MaxSize))]
+#[cfg_attr(feature = "postcard", derive(MaxSize))]
 #[repr(u8)]
 pub enum BlackboxMode {
     #[default]
@@ -112,8 +114,10 @@ mod test_traits {
     fn is_full_eq<T: Sized + Send + Sync + Unpin + Copy + Clone + Default + Eq + PartialEq>() {}
     #[cfg(feature = "serde")]
     fn is_serde<T: Serialize + for<'a> Deserialize<'a>>() {}
+    #[cfg(feature = "postcard")]
+    fn is_postcard<T: MaxSize>() {}
     #[cfg(feature = "storage")]
-    fn is_storage<T: MaxSize + for<'a> PostcardValue<'a>>() {}
+    fn is_storage<T: for<'a> PostcardValue<'a>>() {}
 
     #[test]
     fn normal_types() {
@@ -126,6 +130,12 @@ mod test_traits {
             is_serde::<BlackboxConfig>();
             is_serde::<BlackboxDevice>();
             is_serde::<BlackboxMode>();
+        }
+        #[cfg(feature = "postcard")]
+        {
+            is_postcard::<BlackboxConfig>();
+            is_postcard::<BlackboxDevice>();
+            is_postcard::<BlackboxMode>();
         }
         #[cfg(feature = "storage")]
         {

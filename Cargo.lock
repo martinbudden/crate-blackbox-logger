@@ -216,8 +216,7 @@ dependencies = [
 [[package]]
 name = "simple-bitset"
 version = "0.1.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "707376c91ddcfc6ea44e51b9cef8e380ff30e06203d6b020421322abb1e326b9"
+source = "git+https://github.com/martinbudden/crate-simple-bitset#9ab0f347183aae4c889c4c920964e3a53cf9e594"
 dependencies = [
  "rustc_version",
 ]
