@@ -25,10 +25,10 @@ rustflags = [
 [alias]
 # Run using: 'cargo check-serde'
 check-serde = "check --features serde"
-check-storage = "check --features storage"
+check-storage = "check --features sequential-storage"
 
 test-serde = "test --features serde"
-test-storage = "test --features storage"
+test-storage = "test --features sequential-storage"
 
 # Continuous Integration
 ci = "run --package xtask --bin xtask"

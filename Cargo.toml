@@ -20,7 +20,7 @@ categories = [
 default = [
     "std",
     "serde",
-    "storage",
+    "sequential-storage",
     "barometer",
     "debug",
     "dshot_telemetry",
@@ -32,7 +32,7 @@ default = [
     "servos",
 ]
 serde = ["dep:serde"]
-storage = ["dep:sequential-storage", "serde", "postcard"]
+sequential-storage = ["dep:sequential-storage", "serde", "postcard"]
 
 barometer = []
 debug = []

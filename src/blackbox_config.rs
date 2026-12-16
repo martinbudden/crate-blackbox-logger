@@ -2,7 +2,7 @@
 use ::serde::{Deserialize, Serialize};
 #[cfg(feature = "postcard")]
 use postcard::experimental::max_size::MaxSize;
-#[cfg(feature = "storage")]
+#[cfg(feature = "sequential-storage")]
 use sequential_storage::map::PostcardValue;
 
 #[allow(missing_docs)]
@@ -19,7 +19,7 @@ pub struct BlackboxConfig {
     pub huffman_compress: bool,
 }
 
-#[cfg(feature = "storage")]
+#[cfg(feature = "sequential-storage")]
 impl PostcardValue<'_> for BlackboxConfig {}
 
 impl Default for BlackboxConfig {
@@ -56,7 +56,7 @@ pub enum BlackboxDevice {
     Serial,
 }
 
-#[cfg(feature = "storage")]
+#[cfg(feature = "sequential-storage")]
 impl PostcardValue<'_> for BlackboxDevice {}
 
 impl_try_from_u8!(BlackboxDevice);
@@ -87,7 +87,7 @@ pub enum BlackboxMode {
     AlwaysOn,
 }
 
-#[cfg(feature = "storage")]
+#[cfg(feature = "sequential-storage")]
 impl PostcardValue<'_> for BlackboxMode {}
 
 impl_try_from_u8!(BlackboxMode);
@@ -116,7 +116,7 @@ mod test_traits {
     fn is_serde<T: Serialize + for<'a> Deserialize<'a>>() {}
     #[cfg(feature = "postcard")]
     fn is_postcard<T: MaxSize>() {}
-    #[cfg(feature = "storage")]
+    #[cfg(feature = "sequential-storage")]
     fn is_storage<T: for<'a> PostcardValue<'a>>() {}
 
     #[test]
@@ -137,7 +137,7 @@ mod test_traits {
             is_postcard::<BlackboxDevice>();
             is_postcard::<BlackboxMode>();
         }
-        #[cfg(feature = "storage")]
+        #[cfg(feature = "sequential-storage")]
         {
             is_storage::<BlackboxConfig>();
             is_storage::<BlackboxDevice>();

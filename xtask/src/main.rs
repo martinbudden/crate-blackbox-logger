@@ -22,7 +22,7 @@ fn run_ci_pipeline() {
         ("fmt", &["--check"]),
         ("clippy", &["--all-targets", "--", "-D", "warnings"]),
         ("check", &["--no-default-features", "--features", "serde"]),
-        ("check", &["--no-default-features", "--features", "storage"]),
+        ("check", &["--no-default-features", "--features", "sequential-storage"]),
         ("test", &[]),
         ("test", &["--no-default-features", "--features", "std"]),
         ("doc", &["--no-deps"]),
